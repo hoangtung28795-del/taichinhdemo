@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài Chính Gia Đình</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dark-theme">
+    <!-- Animated Background -->
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="glass">
+            <div class="logo">
+                <i class="fa-solid fa-wallet gradient-text"></i>
+                <h1>Tài Chính Gia Đình</h1>
+            </div>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Chuyển giao diện">
+                <i class="fa-solid fa-sun"></i>
+            </button>
+        </header>
+
+        <nav class="tabs glass fade-in">
+            <button class="tab-btn active" data-tab="dashboard-tab"><i class="fa-solid fa-house"></i> Tổng Quan</button>
+            <button class="tab-btn" data-tab="reports-tab"><i class="fa-solid fa-chart-column"></i> Báo Cáo</button>
+        </nav>
+
+        <main>
+            <!-- DASHBOARD TAB -->
+            <div id="dashboard-tab" class="tab-content active">
+                <!-- Dashboard Summary -->
+                <section class="dashboard">
+                <div class="card glass balance-card gradient-bg">
+                    <h3>Tổng Số Dư</h3>
+                    <h2 id="total-balance">0 ₫</h2>
+                    <div class="balance-decoration"></div>
+                </div>
+                <div class="card glass summary-card income">
+                    <div class="icon-wrapper"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    <div class="details">
+                        <h3>Tổng Thu</h3>
+                        <p id="total-income">0 ₫</p>
+                    </div>
+                </div>
+                <div class="card glass summary-card expense">
+                    <div class="icon-wrapper"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                    <div class="details">
+                        <h3>Tổng Chi</h3>
+                        <p id="total-expense">0 ₫</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="main-content">
+                <!-- Add Transaction Form -->
+                <section class="add-transaction card glass fade-in" style="animation-delay: 0.1s">
+                    <h2><i class="fa-solid fa-plus-circle"></i> Giao Dịch Mới</h2>
+                    <form id="transaction-form">
+                        <div class="form-group type-switch">
+                            <input type="radio" id="type-expense" name="type" value="expense" checked>
+                            <label for="type-expense" class="btn-expense">Khoản Chi</label>
+                            
+                            <input type="radio" id="type-income" name="type" value="income">
+                            <label for="type-income" class="btn-income">Khoản Thu</label>
+                        </div>
+                        
+                        <div class="form-group input-with-icon">
+                            <label for="amount">Số tiền (VNĐ)</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-dong-sign"></i>
+                                <input type="number" id="amount" placeholder="Ví dụ: 50000" required min="1">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group input-with-icon">
+                                <label for="category">Danh mục</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-tag"></i>
+                                    <select id="category" required>
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group input-with-icon">
+                                <label for="date">Ngày giao dịch</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <input type="date" id="date" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group input-with-icon">
+                            <label for="description">Ghi chú</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-pen"></i>
+                                <input type="text" id="description" placeholder="Nhập mô tả (Không bắt buộc)...">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit">
+                            <span>Lưu Giao Dịch</span>
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                    </form>
+                </section>
+
+                <div class="side-content">
+                    <!-- Chart Section -->
+                    <section class="chart-section card glass fade-in" style="animation-delay: 0.2s">
+                        <h2><i class="fa-solid fa-chart-pie"></i> Cơ Cấu Chi Tiêu</h2>
+                        <div class="chart-container">
+                            <canvas id="expenseChart"></canvas>
+                        </div>
+                    </section>
+
+                    <!-- Recent Transactions -->
+                    <section class="recent-transactions card glass fade-in" style="animation-delay: 0.3s">
+                        <div class="section-header">
+                            <h2><i class="fa-solid fa-clock-rotate-left"></i> Gần Đây</h2>
+                            <button id="clear-all" class="btn-clear" title="Xóa tất cả"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                        <div class="transaction-list-container">
+                            <ul id="transaction-list" class="transaction-list">
+                                <!-- Transactions will be rendered here -->
+                            </ul>
+                            <div id="empty-state" class="empty-state">
+                                <i class="fa-solid fa-receipt"></i>
+                                <p>Chưa có giao dịch nào</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                </div>
+            </div>
+            
+            <!-- REPORTS TAB -->
+            <div id="reports-tab" class="tab-content" style="display: none;">
+                <section class="report-controls card glass fade-in">
+                    <div class="form-row align-items-center">
+                        <div class="form-group input-with-icon" style="margin-bottom: 0;">
+                            <label for="report-month">Chọn tháng báo cáo:</label>
+                            <div class="input-wrapper">
+                                <i class="fa-regular fa-calendar"></i>
+                                <input type="month" id="report-month">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="report-summary fade-in" style="animation-delay: 0.1s">
+                    <div class="card glass report-card income">
+                        <h4>Tổng Thu</h4>
+                        <p id="report-total-income">0 ₫</p>
+                    </div>
+                    <div class="card glass report-card expense">
+                        <h4>Tổng Chi</h4>
+                        <p id="report-total-expense">0 ₫</p>
+                    </div>
+                    <div class="card glass report-card balance gradient-bg">
+                        <h4 style="color: rgba(255,255,255,0.9);">Số Dư Tháng Này</h4>
+                        <p id="report-balance" style="color: white;">0 ₫</p>
+                    </div>
+                </div>
+
+                <div class="report-charts fade-in" style="animation-delay: 0.2s">
+                    <section class="chart-section card glass">
+                        <h2><i class="fa-solid fa-scale-balanced"></i> So Sánh Thu / Chi</h2>
+                        <div class="chart-container">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </section>
+                    
+                    <section class="chart-section card glass">
+                        <h2><i class="fa-solid fa-chart-pie"></i> Cơ Cấu Chi Tiêu (Tháng đã chọn)</h2>
+                        <div class="chart-container">
+                            <canvas id="reportDoughnutChart"></canvas>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="app.js"></script>
+    <script src="chart-config.js"></script>
+</body>
+</html>
